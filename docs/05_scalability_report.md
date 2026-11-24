@@ -13,7 +13,7 @@
 
 In Phase 5, we subjected the BookMyShow database architecture to the official 20× workload released by faculty (`large_data.zip`, 15,571,517 total rows). Volume expanded by over twenty-fold across transactional reservations (**6.02 million** booking seats), catalog schedules (**3.20 million** shows), and registered customer accounts (**800,000** users).
 
-All 30 workload queries (25 READs, 5 WRITEs) were benchmarked using the production indexing hierarchy ([sql/05_indexes.sql](file:///Users/aujasyarajput/Documents/DE_project/DE_Project_2026/sql/05_indexes.sql)) and optimized rewrites ([sql/06_optimized_queries.sql](file:///Users/aujasyarajput/Documents/DE_project/DE_Project_2026/sql/06_optimized_queries.sql)) over 3 consecutive runs via `EXPLAIN (ANALYZE, BUFFERS)` in `bms_large`.
+All 30 workload queries (25 READs, 5 WRITEs) were benchmarked using the production indexing hierarchy ([sql/05_indexes.sql](../sql/05_indexes.sql)) and optimized rewrites ([sql/06_optimized_queries.sql](../sql/06_optimized_queries.sql)) over 3 consecutive runs via `EXPLAIN (ANALYZE, BUFFERS)` in `bms_large`.
 
 ### Key Scalability Takeaways:
 1. **100% SLA Compliance Across All 30 Workloads:**
@@ -21,7 +21,7 @@ All 30 workload queries (25 READs, 5 WRITEs) were benchmarked using the producti
    - **Interactive Cinema Tools (Target < 250 ms):** All 7 queries completed well within their 250 ms thresholds. Deferred-join paginated R22 completed in **8.263 ms**, and seat-lock expiry W04 completed in **5.364 ms**.
    - **Reports & Analytics (Target < 5,000 ms):** All 13 heavy aggregation queries completed within the 5,000 ms limit. Maximum latency across the entire 15.6M row dataset was R21 at **4,461.933 ms**.
 2. **Sub-Linear & Logarithmic Growth via Index Shields:** 14 out of 30 queries exhibited near-constant $O(1)$ or logarithmic $O(\log N)$ scaling, demonstrating that high-selectivity partial indexes and covering B-Trees shielded the core storage engine from data expansion.
-3. **Partitioning Architecture Established:** Implemented declarative range and hash partitioning ([sql/08_partitioning.sql](file:///Users/aujasyarajput/Documents/DE_project/DE_Project_2026/sql/08_partitioning.sql)) providing partition pruning, automated lifecycle cleanup, and linear horizontal scaling.
+3. **Partitioning Architecture Established:** Implemented declarative range and hash partitioning ([sql/08_partitioning.sql](../sql/08_partitioning.sql)) providing partition pruning, automated lifecycle cleanup, and linear horizontal scaling.
 
 ---
 
@@ -29,7 +29,7 @@ All 30 workload queries (25 READs, 5 WRITEs) were benchmarked using the producti
 
 The table below contrasts the 3-run average execution times on the **Seed Dataset** against the **Official 20× Large Dataset**, computes the empirical growth factor, verifies against assignment SLA targets, and highlights architectural adaptations.
 
-All timings are recorded from the 3-run benchmark runs archived in [benchmarks/results/optimized/summary.csv](file:///Users/aujasyarajput/Documents/DE_project/DE_Project_2026/benchmarks/results/optimized/summary.csv) and [benchmarks/results/large/summary.csv](file:///Users/aujasyarajput/Documents/DE_project/DE_Project_2026/benchmarks/results/large/summary.csv).
+All timings are recorded from the 3-run benchmark runs archived in [benchmarks/results/optimized/summary.csv](../benchmarks/results/optimized/summary.csv) and [benchmarks/results/large/summary.csv](../benchmarks/results/large/summary.csv).
 
 | Query | Type | Optimized on Seed (ms) | Optimized on Large (ms) | Growth Factor (Large ÷ Seed) | Assignment Target | Target Met? | Architectural Notes & Tuning at Scale |
 |:---|:---:|---:|---:|---:|:---:|:---:|:---|
@@ -204,7 +204,7 @@ All storage numbers were queried directly from the PostgreSQL catalog (`pg_datab
 Projecting volume to **100×** (30 million bookings, 60 million booking seats, 16 million shows, ~15 GB heap data):
 
 ### 6.1 Declarative Partitioning Architecture
-Implemented and verified in [`sql/08_partitioning.sql`](file:///Users/aujasyarajput/Documents/DE_project/DE_Project_2026/sql/08_partitioning.sql):
+Implemented and verified in [`sql/08_partitioning.sql`](../sql/08_partitioning.sql):
 * **`shows`:** Partitioned by **RANGE on `starts_at`** (monthly intervals: `shows_p2026_04`, `shows_p2026_05`, etc.).
   * *Constraint Rule:* PK defined as `PRIMARY KEY (show_id, starts_at)` to satisfy PostgreSQL's requirement that partition keys belong to all unique constraints.
 * **`bookings`:** Partitioned by **RANGE on `booked_at`** (monthly intervals).

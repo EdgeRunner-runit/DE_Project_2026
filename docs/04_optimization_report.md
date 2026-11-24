@@ -10,7 +10,7 @@
 
 ## 1. Executive Summary
 
-In Phase 4, we designed and implemented a production indexing strategy ([sql/05_indexes.sql](file:///Users/aujasyarajput/Documents/DE_project/DE_Project_2026/sql/05_indexes.sql)) and rewritten query workload ([sql/06_optimized_queries.sql](file:///Users/aujasyarajput/Documents/DE_project/DE_Project_2026/sql/06_optimized_queries.sql)). Across the complete 30-query workload (25 READs and 5 WRITEs), total execution latency was reduced by **80.7%**, dropping from **2,475.010 ms** to **477.407 ms** (an overall **5.18× throughput gain**).
+In Phase 4, we designed and implemented a production indexing strategy ([sql/05_indexes.sql](../sql/05_indexes.sql)) and rewritten query workload ([sql/06_optimized_queries.sql](../sql/06_optimized_queries.sql)). Across the complete 30-query workload (25 READs and 5 WRITEs), total execution latency was reduced by **80.7%**, dropping from **2,475.010 ms** to **477.407 ms** (an overall **5.18× throughput gain**).
 
 Key milestones achieved:
 1. **Massive Latency Drops on Heavy Queries:**
@@ -25,7 +25,7 @@ Key milestones achieved:
 
 ## 2. Optimization Summary Table
 
-All timings are calculated from 3 consecutive benchmark runs recorded in [benchmarks/results/baseline/summary.csv](file:///Users/aujasyarajput/Documents/DE_project/DE_Project_2026/benchmarks/results/baseline/summary.csv) and [benchmarks/results/optimized/summary.csv](file:///Users/aujasyarajput/Documents/DE_project/DE_Project_2026/benchmarks/results/optimized/summary.csv).
+All timings are calculated from 3 consecutive benchmark runs recorded in [benchmarks/results/baseline/summary.csv](../benchmarks/results/baseline/summary.csv) and [benchmarks/results/optimized/summary.csv](../benchmarks/results/optimized/summary.csv).
 
 | Query | Type | Before (ms) | Problem Found in Baseline Plan | Optimization Applied | After (ms) | Improvement | Same Result? |
 |:---|:---:|---:|:---|:---|---:|---:|:---:|
@@ -175,7 +175,7 @@ In SQL, comparison with `NULL` evaluates to `UNKNOWN`. When using `NOT IN (subqu
 4. Because the majority of bookings have no promotional code applied (`b.offer_code IS NULL`), the subquery `SELECT b.offer_code FROM bookings b` produces rows containing `NULL`. As a result, `NOT IN` evaluates to `UNKNOWN` for every single offer, silently discarding all results.
 
 ### The Correct Rewrite
-We resolved this issue in [sql/06_optimized_queries.sql](file:///Users/aujasyarajput/Documents/DE_project/DE_Project_2026/sql/06_optimized_queries.sql) using `NOT EXISTS`:
+We resolved this issue in [sql/06_optimized_queries.sql](../sql/06_optimized_queries.sql) using `NOT EXISTS`:
 ```sql
 SELECT o.offer_code, o.description, o.discount_pct
 FROM offers o
